@@ -39,7 +39,7 @@ For each remaining row, reminders are sent to `recipient_email` at 0, 10, and 30
 
 Use this path when FCM database polling latency is not acceptable:
 
-1. The FCM DBA adapts and applies the matching [DBA task](fcm-outbox/FCM_DBA_OUTBOX_TASK.md): [PostgreSQL](fcm-outbox/postgresql_outbox_setup.sql), [MSSQL](fcm-outbox/mssql_outbox_setup.sql), or [Oracle](fcm-outbox/oracle_outbox_setup.sql). The trigger only writes to `FCM_SLA_EVENT_OUTBOX`, so it does not make network calls inside an FCM transaction.
+1. The FCM DBA follows the [MSSQL outbox task](fcm-outbox/FCM_DBA_OUTBOX_TASK.md) and adapts [mssql_outbox_setup.sql](fcm-outbox/mssql_outbox_setup.sql). The trigger only writes to `FCM_SLA_EVENT_OUTBOX`, so it does not make network calls inside an FCM transaction.
 2. Deploy the connector close to the FCM database. Set `FCM_OUTBOX_DATABASE_TYPE`, `FCM_OUTBOX_DATABASE_URL`, `FCM_OUTBOX_TABLE`, `SLA_EVENT_WEBHOOK_URL`, and a strong shared `FCM_EVENT_API_KEY`.
 3. Start the optional service with `docker compose --profile fcm-connector up -d`.
 

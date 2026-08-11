@@ -8,7 +8,7 @@ class FcmDatabaseConnection(TimestampedModel):
     __tablename__ = "fcm_database_connections"
 
     name: Mapped[str] = mapped_column(String(100), unique=True, index=True)
-    database_type: Mapped[str] = mapped_column(String(20), default="POSTGRESQL")
+    database_type: Mapped[str] = mapped_column(String(20), default="MSSQL")
     db_url: Mapped[str] = mapped_column(String(1000))
     username: Mapped[str] = mapped_column(String(255))
     encrypted_password: Mapped[str] = mapped_column(String(1000))

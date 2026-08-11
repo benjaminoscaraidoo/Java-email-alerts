@@ -7,7 +7,7 @@ import httpx
 from sqlalchemy import create_engine, text
 
 
-DATABASE_TYPE = os.getenv("FCM_OUTBOX_DATABASE_TYPE", "ORACLE").upper()
+DATABASE_TYPE = os.getenv("FCM_OUTBOX_DATABASE_TYPE", "MSSQL").upper()
 OUTBOX_TABLE = os.getenv("FCM_OUTBOX_TABLE", "FCM_SLA_EVENT_OUTBOX")
 
 

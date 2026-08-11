@@ -3,7 +3,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 class FcmDatabaseConnectionCreate(BaseModel):
     name: str = Field(min_length=1, max_length=100)
-    database_type: str = Field(default="POSTGRESQL", pattern="^(POSTGRESQL|MSSQL|ORACLE)$")
+    database_type: str = Field(default="MSSQL", pattern="^(POSTGRESQL|MSSQL|ORACLE)$")
     db_url: str = Field(min_length=10, max_length=1000)
     username: str = Field(min_length=1, max_length=255)
     password: str = Field(min_length=1, max_length=500)
