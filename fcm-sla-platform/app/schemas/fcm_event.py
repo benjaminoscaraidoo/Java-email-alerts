@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, Field
 
 
 class FcmOutboxEvent(BaseModel):
@@ -11,4 +11,3 @@ class FcmOutboxEvent(BaseModel):
     created_at: datetime
     alert_type: str = "FCM"
     risk_level: str = "MEDIUM"
-    recipient_email: EmailStr | None = None

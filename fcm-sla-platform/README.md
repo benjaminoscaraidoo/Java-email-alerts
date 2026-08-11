@@ -29,11 +29,11 @@ The scheduler evaluates open alerts every five minutes. It measures age only dur
 
 ## FCM database polling and reminder workflow
 
-Configure an FCM database connection in `POST /api/v1/integrations/fcm/database`. The password is encrypted at rest and never returned by the API. The configured export table must expose `alert_id`, `alert_number`, `status`, `created_at`, `alert_type`, `risk_level`, and `recipient_email` columns. The polling job runs every minute and ignores every row whose status is `EVAL`.
+Configure an FCM database connection in `POST /api/v1/integrations/fcm/database`. The password is encrypted at rest and never returned by the API. The configured export table must expose `alert_id`, `alert_number`, `status`, `created_at`, `alert_type`, and `risk_level` columns. The polling job runs every minute and ignores every row whose status is `EVAL`.
 
 `FCM_DB_CONNECT_TIMEOUT_SECONDS` (default: 10) limits PostgreSQL/Oracle connection attempts. `FCM_DB_QUERY_TIMEOUT_SECONDS` (default: 30) limits the poll query. Set both in `.env` to match the bank network policy.
 
-For each remaining row, reminders are sent to `recipient_email` at 0, 10, and 30 minutes from `created_at`. After 30 minutes, the system sends one escalation email to the configured recipients of the first matching SLA escalation level. Configure recipients with `POST /api/v1/sla/escalations/{escalation_id}/recipients` and SMTP settings in `.env`.
+For each remaining row, reminders are sent at 0, 10, and 30 minutes from `created_at` to centrally configured SLA email groups. After 30 minutes, the system sends one escalation email to all centrally configured `ESCALATION` recipients. Configure groups with `POST /api/v1/sla/email-recipients` and SMTP settings in `.env`.
 
 ## Real-time FCM outbox connector
 

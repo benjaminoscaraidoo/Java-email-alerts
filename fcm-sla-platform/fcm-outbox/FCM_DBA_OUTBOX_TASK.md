@@ -6,7 +6,7 @@ Publish a durable outbox event when an FCM alert is created or its status change
 
 ## Required work
 
-1. Map the actual FCM alert table and fields for alert ID, alert number, status, original creation time, alert type, risk level, and recipient email.
+1. Map the actual FCM alert table and fields for alert ID, alert number, status, original creation time, alert type, and risk level.
 2. Adapt and execute [mssql_outbox_setup.sql](mssql_outbox_setup.sql), replacing `dbo.FCM_ALERTS` and sample column names.
 3. Create a least-privilege connector login with only `SELECT` and `UPDATE` on `dbo.FCM_SLA_EVENT_OUTBOX`.
 4. Provide the connector URL: `mssql+pymssql://user:password@host:1433/fcm`.

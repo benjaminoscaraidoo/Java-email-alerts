@@ -10,6 +10,7 @@ from app.models.integration import IntegrationRun
 from app.models.notification import Notification
 from app.models.reminder_event import ReminderEvent
 from app.models.sla_rule import SlaRule
+from app.models.sla_email_recipient import SlaEmailRecipient
 from app.models.user import User
 
-__all__ = ["Alert", "AuditLog", "Base", "EscalationEmailRecipient", "EscalationEvent", "EscalationRule", "FcmDatabaseConnection", "FcmEventReceipt", "Holiday", "IntegrationRun", "Notification", "ReminderEvent", "SlaRule", "User"]
+__all__ = ["Alert", "AuditLog", "Base", "EscalationEmailRecipient", "EscalationEvent", "EscalationRule", "FcmDatabaseConnection", "FcmEventReceipt", "Holiday", "IntegrationRun", "Notification", "ReminderEvent", "SlaEmailRecipient", "SlaRule", "User"]

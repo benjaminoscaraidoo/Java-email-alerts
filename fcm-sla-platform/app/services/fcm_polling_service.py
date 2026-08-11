@@ -9,6 +9,7 @@ from app.models.escalation_recipient import EscalationEmailRecipient
 from app.models.fcm_connection import FcmDatabaseConnection
 from app.models.reminder_event import ReminderEvent
 from app.models.sla_rule import SlaRule
+from app.models.sla_email_recipient import SlaEmailRecipient
 from app.services.email_service import EmailService
 from app.services.fcm_database_adapter import FcmDatabaseAdapter
 from app.services.sla_engine import SlaEngine
@@ -36,15 +37,17 @@ class FcmPollingService:
         alert = self._upsert_alert(row)
         elapsed = max(0, int((datetime.now(UTC) - row["created_at"]).total_seconds() // 60))
         reminders, escalations = 0, 0
-        email = str(row.get("recipient_email") or "").strip()
         for threshold, stage in ((0, "REMINDER_0"), (10, "REMINDER_10"), (30, "REMINDER_30")):
-            if elapsed >= threshold and self._send_once(str(row["alert_id"]), str(row["alert_number"]), stage, [email] if email else [], f"Reminder: FCM alert {row['alert_number']} is not evaluated", f"Alert {row['alert_number']} remains status {row['status']} after {elapsed} minutes. Please evaluate it in FCM."):
+            if elapsed >= threshold and self._send_once(str(row["alert_id"]), str(row["alert_number"]), stage, self._recipients_for_stage(stage), f"Reminder: FCM alert {row['alert_number']} is not evaluated", f"Alert {row['alert_number']} remains status {row['status']} after {elapsed} minutes. Please evaluate it in FCM."):
                 reminders += 1
         if elapsed > 30:
-            recipients = self._escalation_recipients(alert)
+            recipients = self._recipients_for_stage("ESCALATION")
             if self._send_once(str(row["alert_id"]), str(row["alert_number"]), "ESCALATION", recipients, f"Escalation: FCM alert {row['alert_number']} is still not evaluated", f"Alert {row['alert_number']} has not reached EVAL in FCM after {elapsed} minutes. Immediate action is required."):
                 escalations += 1
         return {"reminders_sent": reminders, "escalations_sent": escalations}
+
+    def _recipients_for_stage(self, stage: str) -> list[str]:
+        return list(self.db.scalars(select(SlaEmailRecipient.email).where(SlaEmailRecipient.notification_stage == stage, SlaEmailRecipient.active.is_(True))))
 
     def _upsert_alert(self, row: dict) -> Alert:
         alert = self.db.scalar(select(Alert).where(Alert.source_reference == str(row["alert_id"])))

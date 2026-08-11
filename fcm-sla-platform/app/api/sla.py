@@ -9,6 +9,8 @@ from app.schemas.calendar import HolidayCreate, HolidayResponse
 from app.schemas.escalation import EscalationRuleCreate, EscalationRuleResponse
 from app.schemas.email_recipient import EscalationEmailRecipientCreate, EscalationEmailRecipientResponse
 from app.schemas.sla import SlaRuleCreate, SlaRuleResponse, SlaRuleUpdate
+from app.schemas.sla_email_recipient import SlaEmailRecipientCreate, SlaEmailRecipientResponse
+from app.models.sla_email_recipient import SlaEmailRecipient
 from app.services.sla_engine import SlaEngine
 from app.services.sla_service import SlaService
 
@@ -135,4 +137,29 @@ def delete_escalation_recipient(recipient_id: str, db: DbSession, _: CurrentUser
     recipient = db.get(EscalationEmailRecipient, recipient_id)
     if not recipient:
         raise HTTPException(status_code=404, detail="Escalation recipient not found")
+    db.delete(recipient); db.commit()
+
+
+@router.get("/email-recipients", response_model=list[SlaEmailRecipientResponse])
+def list_sla_email_recipients(db: DbSession, _: CurrentUser):
+    from sqlalchemy import select
+    return list(db.scalars(select(SlaEmailRecipient).order_by(SlaEmailRecipient.notification_stage, SlaEmailRecipient.email)))
+
+
+@router.post("/email-recipients", response_model=SlaEmailRecipientResponse, status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_roles("ADMIN", "COMPLIANCE_MANAGER"))])
+def create_sla_email_recipient(payload: SlaEmailRecipientCreate, db: DbSession, _: CurrentUser):
+    from sqlalchemy import select
+    exists = db.scalar(select(SlaEmailRecipient).where(SlaEmailRecipient.notification_stage == payload.notification_stage, SlaEmailRecipient.email == str(payload.email)))
+    if exists:
+        raise HTTPException(status_code=409, detail="Recipient already exists for this notification stage")
+    recipient = SlaEmailRecipient(notification_stage=payload.notification_stage, email=str(payload.email), active=payload.active)
+    db.add(recipient); db.commit(); db.refresh(recipient)
+    return recipient
+
+
+@router.delete("/email-recipients/{recipient_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(require_roles("ADMIN", "COMPLIANCE_MANAGER"))])
+def delete_sla_email_recipient(recipient_id: str, db: DbSession, _: CurrentUser):
+    recipient = db.get(SlaEmailRecipient, recipient_id)
+    if not recipient:
+        raise HTTPException(status_code=404, detail="SLA email recipient not found")
     db.delete(recipient); db.commit()

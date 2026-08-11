@@ -12,7 +12,7 @@ OUTBOX_TABLE = os.getenv("FCM_OUTBOX_TABLE", "FCM_SLA_EVENT_OUTBOX")
 
 
 def _select_pending_sql() -> str:
-    columns = "EVENT_ID, ALERT_ID, ALERT_NUMBER, STATUS, ALERT_CREATED_AT, ALERT_TYPE, RISK_LEVEL, RECIPIENT_EMAIL"
+    columns = "EVENT_ID, ALERT_ID, ALERT_NUMBER, STATUS, ALERT_CREATED_AT, ALERT_TYPE, RISK_LEVEL"
     if DATABASE_TYPE == "POSTGRESQL":
         return f"SELECT {columns} FROM {OUTBOX_TABLE} WHERE DELIVERED_AT IS NULL ORDER BY OUTBOX_CREATED_AT LIMIT 100 FOR UPDATE SKIP LOCKED"
     if DATABASE_TYPE == "MSSQL":
@@ -49,7 +49,6 @@ def publish_pending_events() -> None:
                     "alert_number": str(row["alert_number"]), "status": str(row["status"]),
                     "created_at": _timestamp(row["alert_created_at"]),
                     "alert_type": str(row["alert_type"] or "FCM"), "risk_level": str(row["risk_level"] or "MEDIUM"),
-                    "recipient_email": str(row["recipient_email"]) if row["recipient_email"] else None,
                 }
                 try:
                     response = client.post(webhook_url, json=payload, headers={"X-FCM-Event-Key": event_key})

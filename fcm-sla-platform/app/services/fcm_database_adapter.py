@@ -14,7 +14,8 @@ class FcmDatabaseAdapter:
     """Read-only adapter for the configured FCM alert-export table.
 
     Expected source columns: alert_id, alert_number, status, created_at, alert_type,
-    risk_level, recipient_email. `status = EVAL` suppresses all reminders.
+    risk_level. `status = EVAL` suppresses all reminders. Recipients are managed
+    centrally in the SLA platform, never sourced from FCM.
     """
 
     def fetch_not_evaluated(self, connection: FcmDatabaseConnection) -> list[dict]:
@@ -32,7 +33,7 @@ class FcmDatabaseAdapter:
         elif url.drivername.startswith("oracle"):
             connect_args["tcp_connect_timeout"] = settings.fcm_db_connect_timeout_seconds
         engine = create_engine(url, pool_pre_ping=True, connect_args=connect_args)
-        query = text(f"SELECT alert_id, alert_number, status, created_at, alert_type, risk_level, recipient_email FROM {connection.source_table} WHERE UPPER(status) <> :evaluated_status")
+        query = text(f"SELECT alert_id, alert_number, status, created_at, alert_type, risk_level FROM {connection.source_table} WHERE UPPER(status) <> :evaluated_status")
         try:
             with engine.connect() as db:
                 if url.drivername.startswith("postgresql"):
