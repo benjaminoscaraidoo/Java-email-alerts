@@ -1,0 +1,19 @@
+-- Run this script on the FCM integration database, using the FCM database team's approved schema.
+-- The SLA platform database user needs SELECT access only to this table.
+CREATE TABLE FCM_SLA_ALERT_EXPORT (
+    EXTERNAL_ID       VARCHAR2(100) PRIMARY KEY,
+    ALERT_NUMBER      VARCHAR2(50) NOT NULL,
+    ALERT_TYPE        VARCHAR2(100) NOT NULL,
+    RISK_LEVEL        VARCHAR2(20) NOT NULL,
+    PRIORITY          VARCHAR2(20) DEFAULT 'MEDIUM' NOT NULL,
+    STATUS            VARCHAR2(30) DEFAULT 'OPEN' NOT NULL,
+    BUSINESS_UNIT     VARCHAR2(100),
+    COUNTRY           VARCHAR2(50),
+    ASSIGNED_TO_ID    VARCHAR2(36),
+    LAST_UPDATED_AT   TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP NOT NULL
+);
+
+CREATE INDEX IDX_FCM_SLA_EXPORT_STATUS ON FCM_SLA_ALERT_EXPORT (STATUS, LAST_UPDATED_AT);
+
+-- Example least-privilege grant. Replace FCM_SLA_READER with the approved account.
+-- GRANT SELECT ON FCM_SLA_ALERT_EXPORT TO FCM_SLA_READER;
